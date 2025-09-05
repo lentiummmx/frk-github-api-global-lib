@@ -1,3 +1,6 @@
+#!/usr/bin/env groovy
+import mx.com.xoco.nuniez.lentiummmx.util.yml.MyYaml
+
 /**
  * A helper function to define a Kubernetes pod template.
  *
@@ -7,5 +10,33 @@
  * @return A map representing the Kubernetes pod template configuration for the pipeline agent.
  */
 def call(Map config) {
-    return [label: config.name, yaml: config.localYaml]
+    // return [label: config.name, yaml: config.localYaml]
+    String name = config.get('name', 'base')
+    String cloud = config.get('cloud', 'pplus-tools')
+    String localYaml = config.get('localYaml', '')
+    Boolean showRawYaml = config.get('showRawYaml', true)
+    Boolean debug = opts.get('debug', false)
+    String activeDeadlineSeconds = opts.get('activeDeadlineSeconds', '1800')
+    String idleMinutes = opts.get('idleMinutes', '15')
+
+    def ret = [:]
+    def templates = []
+    if (localYaml) {
+        templates.add(localYaml)
+    }
+    def myyaml = new MyYaml()
+    def final_template = myyaml.merge(templates)
+
+    if (debug) {
+        println templates.dump()
+        ret['podRetention'] = onFailure()
+        ret['activeDeadlineSeconds'] = activeDeadlineSeconds
+        ret['idleMinutes'] = idleMinutes
+    }
+
+    ret['label'] = name
+    ret['cloud'] = cloud
+    ret['yaml'] = final_template
+    ret['showRawYaml'] = showRawYaml
+    return ret
 }
