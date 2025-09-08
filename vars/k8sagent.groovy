@@ -15,9 +15,9 @@ def call(Map config) {
     String cloud = config.get('cloud', 'pplus-tools')
     String localYaml = config.get('localYaml', '')
     Boolean showRawYaml = config.get('showRawYaml', true)
-    Boolean debug = opts.get('debug', false)
-    String activeDeadlineSeconds = opts.get('activeDeadlineSeconds', '1800')
-    String idleMinutes = opts.get('idleMinutes', '15')
+    Boolean debug = config.get('debug', false)
+    String activeDeadlineSeconds = config.get('activeDeadlineSeconds', '1800')
+    String idleMinutes = config.get('idleMinutes', '15')
 
     def ret = [:]
     def templates = []
